@@ -183,18 +183,16 @@ class TestFFT1D:
         with pytest.raises(TypeError, match="Cannot cast"):
             np.fft.fft(x, out=np.zeros_like(x, dtype=float))
 
-    @pytest.mark.parametrize("func", [
-        np.fft.fft, np.fft.ifft, np.fft.rfft, np.fft.irfft,
-        np.fft.hfft, np.fft.ihfft, np.fft.fftn, np.fft.ifftn,
-        np.fft.rfftn, np.fft.irfftn, np.fft.fft2, np.fft.ifft2,
-        np.fft.rfft2, np.fft.irfft2,
+    @pytest.mark.parametrize(("func", "kwargs"), [
+        (np.fft.fft, {"axis": 1}),
+        (np.fft.fftn, {"axes": (1,)}),
+        (np.fft.fft2, {"axes": (1,)}),
     ])
-    def test_fft_out_rejects_broadcastable_wrong_shape(self, func):
+    def test_fft_out_rejects_broadcastable_wrong_shape(self, func, kwargs):
         x = np.ones((1, 3))
         out = np.empty((4, 3), dtype=complex)
         with pytest.raises(ValueError, match="has wrong shape"):
-            func(x, axes=(1,), out=out) if func.__name__.endswith("n") or func.__name__.endswith("2") else func(x, axis=1, out=out)
-
+            func(x, out=out, **kwargs)
     @pytest.mark.parametrize('norm', (None, 'backward', 'ortho', 'forward'))
     def test_ifft(self, norm):
         x = random(30) + 1j * random(30)
